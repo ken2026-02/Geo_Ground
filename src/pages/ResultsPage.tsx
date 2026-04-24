@@ -1,6 +1,7 @@
 import { Download, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Metric } from "../components/Metric";
+import { Hint } from "../components/Hint";
 import { DerivedControlPointsTable } from "../components/DerivedControlPointsTable";
 import { runPrediction } from "../features/prediction/prediction";
 import { useAppStore } from "../store/useAppStore";
@@ -70,13 +71,17 @@ export function ResultsPage() {
         </div>
         <div className="result-decision-card">
           <span>Confidence</span>
-          <strong>{result.confidenceClass.toUpperCase()} ({result.confidenceScore}/100)</strong>
-          <small>{result.usedControlPointIds.length} controls used, {result.confidenceInputs.extrapolated ? "extrapolated result" : "bounded by nearby control"}</small>
+          <div className="label-with-hint">
+            <strong>{result.confidenceClass.toUpperCase()} ({result.confidenceScore}/100)</strong>
+            <Hint text={`${result.usedControlPointIds.length} controls used, ${result.confidenceInputs.extrapolated ? "extrapolated result" : "bounded by nearby control"}`} />
+          </div>
         </div>
         <div className={`result-decision-card ${primaryRisk === "Critical" ? "decision-risk-critical" : primaryRisk === "Advisory" ? "decision-risk-advisory" : ""}`}>
           <span>Risk</span>
-          <strong>{primaryRisk}</strong>
-          <small>{primaryWarning ?? "No forced warning."}</small>
+          <div className="label-with-hint">
+            <strong>{primaryRisk}</strong>
+            <Hint text={primaryWarning ?? "No forced warning."} />
+          </div>
         </div>
       </section>
       <section className={`mobile-result-hero confidence-${result.confidenceClass}`}>
@@ -88,9 +93,11 @@ export function ResultsPage() {
         </div>
       </section>
       <section className="decision-statement">
-        <strong>Decision Statement</strong>
+        <div className="label-with-hint">
+          <strong>Decision Statement</strong>
+          <Hint text="Interpreted surface, not direct proof. Do not use as sole drilling control." />
+        </div>
         <span>{decisionStatement}</span>
-        <small>Interpreted surface, not direct proof. Do not use as sole drilling control.</small>
       </section>
       {result.warnings.length > 0 && (
         <section className="mobile-warning-banner">

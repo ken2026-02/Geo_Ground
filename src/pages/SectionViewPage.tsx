@@ -3,6 +3,7 @@ import { buildSceneData } from "../features/visualisation/buildSceneData";
 import { runPrediction } from "../features/prediction/prediction";
 import { degreesToRadians } from "../lib/geometry/coordinates";
 import { useAppStore } from "../store/useAppStore";
+import { Hint } from "../components/Hint";
 
 export function SectionViewPage() {
   const { piles, records, selectedPileId, settings } = useAppStore();
@@ -36,9 +37,11 @@ export function SectionViewPage() {
   return (
     <section className="panel">
       <div className="section-header">
-        <div>
-          <h2>Section View</h2>
-          <p>Nearby rock-entry points projected onto a user-defined section through the selected pile.</p>
+        <div className="section-header-title">
+          <div>
+            <h2>Section View</h2>
+          </div>
+          <Hint text="Nearby rock-entry points projected onto a user-defined section through the selected pile." />
         </div>
         <div className="segmented-control">
           {presets.map((preset) => (

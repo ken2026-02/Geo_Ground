@@ -2,6 +2,7 @@ import { AlertTriangle, FileUp, Plus, RotateCcw } from "lucide-react";
 import { PileTable } from "../components/PileTable";
 import { RecordTable } from "../components/TableInput";
 import { ImportPanel } from "../features/import/ImportPanel";
+import { Hint } from "../components/Hint";
 import { useAppStore } from "../store/useAppStore";
 import { validateRecords } from "../lib/validation/records";
 import { runPrediction } from "../features/prediction/prediction";
@@ -37,9 +38,9 @@ export function DataInputPage() {
     <div className="page-stack">
       <section className="panel workflow-panel">
         <div className="section-header">
-          <div>
+          <div className="section-header-title">
             <h2>Input Workflow</h2>
-            <p>Work in three steps: choose the current pile, enter nearby records, then review what the calculation actually used.</p>
+            <Hint text="Work in three steps: choose the current pile, enter nearby records, then review what the calculation actually used." />
           </div>
         </div>
         <div className="workflow-steps">
@@ -59,27 +60,35 @@ export function DataInputPage() {
         <div className="input-summary-grid">
           <div>
             <span>Current prediction</span>
-            <strong>{pile?.id ?? "Not selected"}</strong>
-            <small>`Current` selects the hole being predicted.</small>
+            <div className="label-with-hint">
+              <strong>{pile?.id ?? "Not selected"}</strong>
+              <Hint text="`Current` selects the hole being predicted." />
+            </div>
           </div>
           <div>
             <span>Coordinate mode</span>
-            <strong>{pile?.localMode ? "Local X/Y" : "Absolute X/Y"}</strong>
-            <small>`Use local X/Y` means this pile sits in a local site grid, not survey easting/northing.</small>
+            <div className="label-with-hint">
+              <strong>{pile?.localMode ? "Local X/Y" : "Absolute X/Y"}</strong>
+              <Hint text="`Use local X/Y` means this pile sits in a local site grid, not survey easting/northing." />
+            </div>
           </div>
           <div>
             <span>Validation</span>
-            <strong>{blockingIssues} blocking / {warningIssues} warning</strong>
-            <small>Blocking issues exclude records from prediction until corrected.</small>
+            <div className="label-with-hint">
+              <strong>{blockingIssues} blocking / {warningIssues} warning</strong>
+              <Hint text="Blocking issues exclude records from prediction until corrected." />
+            </div>
           </div>
         </div>
       </section>
 
       <section className="panel" id="step-current">
         <div className="section-header">
-          <div>
-            <h2>Step 1 — Current Pile</h2>
-            <p>Select the hole being predicted and confirm whether its coordinates are absolute or local.</p>
+          <div className="section-header-title">
+            <div>
+              <h2>Step 1 — Current Pile</h2>
+            </div>
+            <Hint text="Select the hole being predicted and confirm whether its coordinates are absolute or local." />
           </div>
           <div className="toolbar">
             <button onClick={addPile}><Plus size={16} /> Add pile</button>
@@ -87,8 +96,10 @@ export function DataInputPage() {
           </div>
         </div>
         <div className="step-note">
-          <strong>Use local X/Y</strong>
-          <span>Turn this on only when the pile coordinates are already expressed in the same local site grid used by nearby relative records.</span>
+          <div className="step-note-heading">
+            <strong>Use local X/Y</strong>
+            <Hint text="Turn this on only when the pile coordinates are already expressed in the same local site grid used by nearby relative records." />
+          </div>
         </div>
         <div className="desktop-only">
           <PileTable piles={piles} selectedPileId={selectedPileId} onSelect={setSelectedPileId} onUpdate={updatePile} onDelete={deletePile} />
@@ -98,17 +109,21 @@ export function DataInputPage() {
 
       <section className="panel" id="step-records">
         <div className="section-header">
-          <div>
-            <h2>Step 2 — Nearby Records</h2>
-            <p>Import or enter only records that can plausibly control the rock head near the current pile.</p>
+          <div className="section-header-title">
+            <div>
+              <h2>Step 2 — Nearby Records</h2>
+            </div>
+            <Hint text="Import or enter only records that can plausibly control the rock head near the current pile." />
           </div>
           <button onClick={addRecord}><Plus size={16} /> Add record</button>
         </div>
         <div className="step-layout">
           <ImportPanel onImport={importRecords} />
           <div className="step-note">
-            <strong>Record entry rule</strong>
-            <span>`surveyed` uses absolute X/Y, `relative` uses local X/Y, and `estimated` uses estimated local X/Y. Invalid rows are excluded in Step 3.</span>
+            <div className="step-note-heading">
+              <strong>Record entry rule</strong>
+              <Hint text="`surveyed` uses absolute X/Y, `relative` uses local X/Y, and `estimated` uses estimated local X/Y. Invalid rows are excluded in Step 3." />
+            </div>
           </div>
         </div>
         <div className="desktop-only">
@@ -119,34 +134,44 @@ export function DataInputPage() {
 
       <section className="panel" id="step-review">
         <div className="section-header">
-          <div>
-            <h2>Step 3 — Review Engineering Basis</h2>
-            <p>Check which control points were derived, which records were excluded, and why the current result is weak or strong.</p>
+          <div className="section-header-title">
+            <div>
+              <h2>Step 3 — Review Engineering Basis</h2>
+            </div>
+            <Hint text="Check which control points were derived, which records were excluded, and why the current result is weak or strong." />
           </div>
         </div>
         <div className="input-summary-grid review-summary-grid">
           <div>
             <span>Records entered</span>
-            <strong>{records.length}</strong>
-            <small>Total nearby rows in the current pile review.</small>
+            <div className="label-with-hint">
+              <strong>{records.length}</strong>
+              <Hint text="Total nearby rows in the current pile review." />
+            </div>
           </div>
           <div>
             <span>Controls used</span>
-            <strong>{usedControls}</strong>
-            <small>Used or downweighted control points contributing to prediction.</small>
+            <div className="label-with-hint">
+              <strong>{usedControls}</strong>
+              <Hint text="Used or downweighted control points contributing to prediction." />
+            </div>
           </div>
           <div>
             <span>Current result</span>
-            <strong>{result ? result.confidenceClass.toUpperCase() : "No result"}</strong>
-            <small>{result ? `${result.methodUsed} method active after fallback logic.` : "Select a pile and valid records to generate a result."}</small>
+            <div className="label-with-hint">
+              <strong>{result ? result.confidenceClass.toUpperCase() : "No result"}</strong>
+              <Hint text={result ? `${result.methodUsed} method active after fallback logic.` : "Select a pile and valid records to generate a result."} />
+            </div>
           </div>
         </div>
         {result && <DerivedControlPointsTable rows={result.auditRows} />}
         <section className="panel nested-panel" id="validation-panel">
           <div className="section-header">
-            <div>
-              <h2>Validation</h2>
-              <p>Errors block reliable use. Warnings remain visible for engineering judgement.</p>
+            <div className="section-header-title">
+              <div>
+                <h2>Validation</h2>
+              </div>
+              <Hint text="Errors block reliable use. Warnings remain visible for engineering judgement." />
             </div>
             <FileUp size={20} />
           </div>

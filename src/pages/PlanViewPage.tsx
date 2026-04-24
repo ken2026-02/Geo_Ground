@@ -2,6 +2,7 @@ import { buildSceneData, qualityColor } from "../features/visualisation/buildSce
 import { useAppStore } from "../store/useAppStore";
 import { useState } from "react";
 import { runPrediction } from "../features/prediction/prediction";
+import { Hint } from "../components/Hint";
 
 export function PlanViewPage() {
   const { piles, records, selectedPileId, settings } = useAppStore();
@@ -46,26 +47,34 @@ export function PlanViewPage() {
   return (
     <section className="panel">
       <div className="section-header">
-        <div>
-          <h2>Plan View</h2>
-          <p>Use this page to check spatial relevance: what is near the pile, what became a control point, and what was excluded.</p>
+        <div className="section-header-title">
+          <div>
+            <h2>Plan View</h2>
+          </div>
+          <Hint text="Use this page to check spatial relevance: what is near the pile, what became a control point, and what was excluded." />
         </div>
       </div>
       <div className="input-summary-grid review-summary-grid">
         <div>
           <span>Current pile</span>
-          <strong>{pile.id}</strong>
-          <small>Black circle at the plan origin.</small>
+          <div className="label-with-hint">
+            <strong>{pile.id}</strong>
+            <Hint text="Black circle at the plan origin." />
+          </div>
         </div>
         <div>
           <span>Search radius</span>
-          <strong>{settings.searchRadius} m</strong>
-          <small>Dashed circle shows the active filtering radius.</small>
+          <div className="label-with-hint">
+            <strong>{settings.searchRadius} m</strong>
+            <Hint text="Dashed circle shows the active filtering radius." />
+          </div>
         </div>
         <div>
           <span>Controls used</span>
-          <strong>{result.usedControlPointIds.length}</strong>
-          <small>{result.excludedControlPointIds.length} excluded after filtering or outlier review.</small>
+          <div className="label-with-hint">
+            <strong>{result.usedControlPointIds.length}</strong>
+            <Hint text={`${result.excludedControlPointIds.length} excluded after filtering or outlier review.`} />
+          </div>
         </div>
       </div>
       <div className="plan-legend">

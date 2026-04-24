@@ -1,3 +1,4 @@
+import { Hint } from "../components/Hint";
 import type { TraceabilityRow } from "../types/domain";
 
 const format = (value?: number) => (value === undefined ? "" : value.toFixed(3));
@@ -15,9 +16,11 @@ export function DerivedControlPointsTable({ rows }: { rows: TraceabilityRow[] })
   return (
     <section className="panel">
       <div className="section-header">
-        <div>
-          <h2>Derived Control Points</h2>
-          <p>Rock-entry points generated from source records. Status and weights are part of the engineering basis.</p>
+        <div className="section-header-title">
+          <div>
+            <h2>Derived Control Points</h2>
+          </div>
+          <Hint text="Rock-entry points generated from source records. Status and weights are part of the engineering basis." />
         </div>
       </div>
       <div className="control-card-list">

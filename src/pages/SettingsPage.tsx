@@ -1,5 +1,6 @@
 import { Save } from "lucide-react";
 import { useAppStore } from "../store/useAppStore";
+import { Hint } from "../components/Hint";
 import type { AppSettings, DataQuality } from "../types/domain";
 import { defaultSettings } from "../sample-data/demoData";
 
@@ -14,9 +15,11 @@ export function SettingsPage() {
     <div className="settings-layout">
       <section className="panel settings-overview">
         <div className="section-header">
-          <div>
-            <h2>Field Settings</h2>
-            <p>Only Basic Settings usually need changing on site. Advanced and Uncertainty are calibration controls.</p>
+          <div className="section-header-title">
+            <div>
+              <h2>Field Settings</h2>
+            </div>
+            <Hint text="Only Basic Settings usually need changing on site. Advanced and Uncertainty are calibration controls." />
           </div>
           <button onClick={() => updateSettings(defaultSettings)}>Restore recommended</button>
         </div>
@@ -45,8 +48,10 @@ export function SettingsPage() {
           </select>
         </label>
         <div className="step-note">
-          <strong>Surface fitting guidance</strong>
-          <span>Plane fit is the default engineering baseline. IDW can represent local curvature better. Nearest is only a sparse-data fallback, not a surface fit.</span>
+          <div className="step-note-heading">
+            <strong>Surface fitting guidance</strong>
+            <Hint text="Plane fit is the default engineering baseline. IDW can represent local curvature better. Nearest is only a sparse-data fallback, not a surface fit." />
+          </div>
         </div>
         <label className="form-row"><span>Minimum points for plane fit</span><input type="number" value={settings.minimumPlaneFitPoints} onChange={(event) => update("minimumPlaneFitPoints", Number(event.target.value))} /></label>
         <label className="form-row"><span>Filter by geology domain</span><input type="checkbox" checked={settings.geologicalDomainGrouping} onChange={(event) => update("geologicalDomainGrouping", event.target.checked)} /></label>

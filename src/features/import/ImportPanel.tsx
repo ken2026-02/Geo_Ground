@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { NearbyRecord } from "../../types/domain";
 import { buildSuggestedMapping, columnsFromRows, mapRowsToRecords, parseImportFile, type ImportMapping } from "./importRecords";
+import { Hint } from "../../components/Hint";
 
 const targetFields: Array<keyof NearbyRecord | "ignore"> = [
   "ignore",
@@ -52,9 +53,11 @@ export function ImportPanel({ onImport }: Props) {
   return (
     <section className="panel">
       <div className="section-header">
-        <div>
-          <h2>Import Mapper</h2>
-          <p>CSV and Excel columns can be mapped to the V1 record model before import.</p>
+        <div className="section-header-title">
+          <div>
+            <h2>Import Mapper</h2>
+          </div>
+          <Hint text="CSV and Excel columns can be mapped to the V1 record model before import." />
         </div>
         <input type="file" accept=".csv,.xlsx,.xls" onChange={(event) => loadFile(event.target.files?.[0])} />
       </div>

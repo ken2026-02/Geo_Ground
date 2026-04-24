@@ -1,6 +1,7 @@
 import { BarChart3, ClipboardList, Cuboid, Database, Map, MoreHorizontal, PanelTop, Settings, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { DataInputPage } from "./pages/DataInputPage";
+import { Hint } from "./components/Hint";
 import { PlanViewPage } from "./pages/PlanViewPage";
 import { ResultsPage } from "./pages/ResultsPage";
 import { SectionViewPage } from "./pages/SectionViewPage";
@@ -54,7 +55,7 @@ export function App() {
         <div className="sidebar-footer">
           <strong>Prediction Label</strong>
           <span>{result?.confidenceClass === "high" ? "Survey-based" : result?.confidenceClass === "medium" ? "Mixed-quality prediction" : "Low confidence"}</span>
-          <small>Estimated inputs are always downgraded in weighting.</small>
+          <Hint text="Estimated inputs are always downgraded in weighting." />
         </div>
       </aside>
       <main>
@@ -93,7 +94,7 @@ export function App() {
               .map((tab) => {
                 const Icon = tab.icon;
                 return (
-                  <button key={tab.id} onClick={() => { setActiveTab(tab.id); setMoreOpen(false); }}>
+                  <button key={tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => { setActiveTab(tab.id); setMoreOpen(false); }}>
                     <Icon size={18} />
                     {tab.label}
                   </button>

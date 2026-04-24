@@ -1,5 +1,6 @@
 import { runPrediction } from "../features/prediction/prediction";
 import { useAppStore } from "../store/useAppStore";
+import { Hint } from "../components/Hint";
 
 const format = (value?: number) => (value === undefined ? "" : value.toFixed(3));
 const display = (value?: number) => (value === undefined ? "Not available" : value.toFixed(3));
@@ -13,9 +14,11 @@ export function TraceabilityPage() {
     <div className="page-stack">
     <section className="panel">
       <div className="section-header">
-        <div>
-          <h2>Audit / Traceability</h2>
-          <p>Prediction timestamp {result.timestamp}. Use this page to review exactly what was used, excluded, and why.</p>
+        <div className="section-header-title">
+          <div>
+            <h2>Audit / Traceability</h2>
+          </div>
+          <Hint text={`Prediction timestamp ${result.timestamp}. Use this page to review exactly what was used, excluded, and why.`} />
         </div>
       </div>
       <div className="audit-summary-grid">
