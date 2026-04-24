@@ -35,15 +35,11 @@ export function enforceRecordQualityMode(record: NearbyRecord, quality: DataQual
     next.estimatedBearingDeg = undefined;
   }
   if (quality === "relative") {
-    next.x = undefined;
-    next.y = undefined;
     next.estimatedDistanceMin = undefined;
     next.estimatedDistanceMax = undefined;
     next.estimatedBearingDeg = undefined;
   }
   if (quality === "estimated") {
-    next.x = undefined;
-    next.y = undefined;
     next.horizontalDistance = undefined;
     next.bearingFromCurrentPileDeg = undefined;
   }
@@ -112,21 +108,18 @@ export function MobileRecordWorkflow({ records, auditRows, validation, onUpdate,
               <label><span>ID</span><input value={editing.id} onChange={(event) => update(editing, "id", event.target.value)} /></label>
               <label><span>Type</span><select value={editing.recordType} onChange={(event) => update(editing, "recordType", event.target.value)}><option value="anchor">anchor</option><option value="bore">bore</option><option value="pile">pile</option><option value="test_point">test_point</option></select></label>
               {editing.dataQuality === "surveyed" && <div className="compact-row"><label><span>X</span><input type="number" value={editing.x ?? ""} onChange={(event) => update(editing, "x", event.target.value)} /></label><label><span>Y</span><input type="number" value={editing.y ?? ""} onChange={(event) => update(editing, "y", event.target.value)} /></label></div>}
-              {editing.dataQuality === "relative" && <div className="compact-row"><label><span>Distance</span><input type="number" value={editing.horizontalDistance ?? ""} onChange={(event) => update(editing, "horizontalDistance", event.target.value)} /></label><label><span>Bearing</span><input type="number" value={editing.bearingFromCurrentPileDeg ?? ""} onChange={(event) => update(editing, "bearingFromCurrentPileDeg", event.target.value)} /></label></div>}
-              {editing.dataQuality === "estimated" && <><div className="compact-row"><label><span>Est min</span><input type="number" value={editing.estimatedDistanceMin ?? ""} onChange={(event) => update(editing, "estimatedDistanceMin", event.target.value)} /></label><label><span>Est max</span><input type="number" value={editing.estimatedDistanceMax ?? ""} onChange={(event) => update(editing, "estimatedDistanceMax", event.target.value)} /></label></div><label><span>Est bearing</span><input type="number" value={editing.estimatedBearingDeg ?? ""} onChange={(event) => update(editing, "estimatedBearingDeg", event.target.value)} /></label></>}
+              {editing.dataQuality === "relative" && <div className="compact-row"><label><span>Local X</span><input type="number" value={editing.x ?? ""} onChange={(event) => update(editing, "x", event.target.value)} /></label><label><span>Local Y</span><input type="number" value={editing.y ?? ""} onChange={(event) => update(editing, "y", event.target.value)} /></label></div>}
+              {editing.dataQuality === "estimated" && <div className="compact-row"><label><span>Estimated X</span><input type="number" value={editing.x ?? ""} onChange={(event) => update(editing, "x", event.target.value)} /></label><label><span>Estimated Y</span><input type="number" value={editing.y ?? ""} onChange={(event) => update(editing, "y", event.target.value)} /></label></div>}
               <div className="compact-row"><label><span>Collar RL</span><input type="number" value={editing.collarRL ?? ""} onChange={(event) => update(editing, "collarRL", event.target.value)} /></label><label><span>Rock entry</span><input type="number" value={editing.rockEntryDepthFromCollar ?? ""} onChange={(event) => update(editing, "rockEntryDepthFromCollar", event.target.value)} /></label></div>
               <div className="compact-row"><label><span>Azimuth</span><input type="number" value={editing.azimuthDeg ?? ""} onChange={(event) => update(editing, "azimuthDeg", event.target.value)} /></label><label><span>Inclination</span><input type="number" value={editing.inclinationDeg ?? ""} onChange={(event) => update(editing, "inclinationDeg", event.target.value)} /></label></div>
               <label><span>Length</span><input type="number" value={editing.totalLength ?? ""} onChange={(event) => update(editing, "totalLength", event.target.value)} /></label>
             </details>
             <details open>
-              <summary>Weight Factors</summary>
+              <summary>Record Mode</summary>
               <label><span>Quality</span><select value={editing.dataQuality} onChange={(event) => update(editing, "dataQuality", event.target.value)}><option value="surveyed">surveyed</option><option value="relative">relative</option><option value="estimated">estimated</option></select></label>
-              <label><span>Domain</span><input value={editing.domain ?? ""} onChange={(event) => update(editing, "domain", event.target.value)} /></label>
-              <label><span>Consistency</span><select value={editing.consistency ?? "consistent"} onChange={(event) => update(editing, "consistency", event.target.value)}><option value="consistent">consistent</option><option value="uncertain">uncertain</option><option value="inconsistent">inconsistent</option></select></label>
             </details>
             <details>
               <summary>Notes</summary>
-              <label><span>Geology note</span><textarea value={editing.geologyNote ?? ""} onChange={(event) => update(editing, "geologyNote", event.target.value)} /></label>
               <label><span>Remarks</span><textarea value={editing.remarks ?? ""} onChange={(event) => update(editing, "remarks", event.target.value)} /></label>
             </details>
           </div>

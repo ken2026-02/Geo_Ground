@@ -29,19 +29,66 @@ export function DataInputPage() {
   const validation = validateRecords(records);
   const pile = piles.find((item) => item.id === selectedPileId) ?? piles[0];
   const result = pile ? runPrediction(pile, records, settings) : undefined;
+  const blockingIssues = validation.filter((issue) => issue.severity === "error").length;
+  const warningIssues = validation.filter((issue) => issue.severity === "warning").length;
+  const usedControls = result?.auditRows.filter((row) => row.status === "used" || row.status === "downweighted").length ?? 0;
 
   return (
     <div className="page-stack">
-      <section className="panel" id="validation-panel">
+      <section className="panel workflow-panel">
         <div className="section-header">
           <div>
-            <h2>Current Pile Table</h2>
-            <p>Selected pile defines the prediction point and local origin for relative records.</p>
+            <h2>Input Workflow</h2>
+            <p>Work in three steps: choose the current pile, enter nearby records, then review what the calculation actually used.</p>
+          </div>
+        </div>
+        <div className="workflow-steps">
+          <a href="#step-current" className="workflow-step">
+            <strong>1. Current pile</strong>
+            <span>{pile?.id ?? "No pile selected"}</span>
+          </a>
+          <a href="#step-records" className="workflow-step">
+            <strong>2. Nearby records</strong>
+            <span>{records.length} entered</span>
+          </a>
+          <a href="#step-review" className="workflow-step">
+            <strong>3. Review basis</strong>
+            <span>{usedControls} controls used</span>
+          </a>
+        </div>
+        <div className="input-summary-grid">
+          <div>
+            <span>Current prediction</span>
+            <strong>{pile?.id ?? "Not selected"}</strong>
+            <small>`Current` selects the hole being predicted.</small>
+          </div>
+          <div>
+            <span>Coordinate mode</span>
+            <strong>{pile?.localMode ? "Local X/Y" : "Absolute X/Y"}</strong>
+            <small>`Use local X/Y` means this pile sits in a local site grid, not survey easting/northing.</small>
+          </div>
+          <div>
+            <span>Validation</span>
+            <strong>{blockingIssues} blocking / {warningIssues} warning</strong>
+            <small>Blocking issues exclude records from prediction until corrected.</small>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel" id="step-current">
+        <div className="section-header">
+          <div>
+            <h2>Step 1 — Current Pile</h2>
+            <p>Select the hole being predicted and confirm whether its coordinates are absolute or local.</p>
           </div>
           <div className="toolbar">
             <button onClick={addPile}><Plus size={16} /> Add pile</button>
             <button onClick={resetDemo}><RotateCcw size={16} /> Demo reset</button>
           </div>
+        </div>
+        <div className="step-note">
+          <strong>Use local X/Y</strong>
+          <span>Turn this on only when the pile coordinates are already expressed in the same local site grid used by nearby relative records.</span>
         </div>
         <div className="desktop-only">
           <PileTable piles={piles} selectedPileId={selectedPileId} onSelect={setSelectedPileId} onUpdate={updatePile} onDelete={deletePile} />
@@ -49,15 +96,20 @@ export function DataInputPage() {
         <MobilePileCards piles={piles} selectedPileId={selectedPileId} onSelect={setSelectedPileId} onUpdate={updatePile} onDelete={deletePile} />
       </section>
 
-      <ImportPanel onImport={importRecords} />
-
-      <section className="panel">
+      <section className="panel" id="step-records">
         <div className="section-header">
           <div>
-            <h2>Nearby Record Table</h2>
-            <p>Surveyed, relative, and estimated records are retained as separate quality classes.</p>
+            <h2>Step 2 — Nearby Records</h2>
+            <p>Import or enter only records that can plausibly control the rock head near the current pile.</p>
           </div>
           <button onClick={addRecord}><Plus size={16} /> Add record</button>
+        </div>
+        <div className="step-layout">
+          <ImportPanel onImport={importRecords} />
+          <div className="step-note">
+            <strong>Record entry rule</strong>
+            <span>`surveyed` uses absolute X/Y, `relative` uses local X/Y, and `estimated` uses estimated local X/Y. Invalid rows are excluded in Step 3.</span>
+          </div>
         </div>
         <div className="desktop-only">
           <RecordTable records={records} onUpdate={updateRecord} onDelete={deleteRecord} />
@@ -65,31 +117,56 @@ export function DataInputPage() {
         <MobileRecordWorkflow records={records} auditRows={result?.auditRows ?? []} validation={validation} onUpdate={updateRecord} onDuplicate={duplicateRecord} onDelete={deleteRecord} />
       </section>
 
-      {result && <DerivedControlPointsTable rows={result.auditRows} />}
-
-      <section className="panel">
+      <section className="panel" id="step-review">
         <div className="section-header">
           <div>
-            <h2>Validation</h2>
-            <p>Errors block reliable use. Warnings remain visible for engineering judgement.</p>
+            <h2>Step 3 — Review Engineering Basis</h2>
+            <p>Check which control points were derived, which records were excluded, and why the current result is weak or strong.</p>
           </div>
-          <FileUp size={20} />
         </div>
-        <div className="issue-list">
-          {validation.length === 0 ? (
-            <span className="status-good">No validation issues detected.</span>
-          ) : (
-            validation.map((issue, index) => (
-              <div key={`${issue.recordId}-${issue.field}-${index}`} className={`issue issue-${issue.severity}`}>
-                <AlertTriangle size={16} />
-                <strong>{issue.recordId}</strong>
-                <span>{issue.field}</span>
-                <p>{issue.message}</p>
-              </div>
-            ))
-          )}
+        <div className="input-summary-grid review-summary-grid">
+          <div>
+            <span>Records entered</span>
+            <strong>{records.length}</strong>
+            <small>Total nearby rows in the current pile review.</small>
+          </div>
+          <div>
+            <span>Controls used</span>
+            <strong>{usedControls}</strong>
+            <small>Used or downweighted control points contributing to prediction.</small>
+          </div>
+          <div>
+            <span>Current result</span>
+            <strong>{result ? result.confidenceClass.toUpperCase() : "No result"}</strong>
+            <small>{result ? `${result.methodUsed} method active after fallback logic.` : "Select a pile and valid records to generate a result."}</small>
+          </div>
         </div>
+        {result && <DerivedControlPointsTable rows={result.auditRows} />}
+        <section className="panel nested-panel" id="validation-panel">
+          <div className="section-header">
+            <div>
+              <h2>Validation</h2>
+              <p>Errors block reliable use. Warnings remain visible for engineering judgement.</p>
+            </div>
+            <FileUp size={20} />
+          </div>
+          <div className="issue-list">
+            {validation.length === 0 ? (
+              <span className="status-good">No validation issues detected.</span>
+            ) : (
+              validation.map((issue, index) => (
+                <div key={`${issue.recordId}-${issue.field}-${index}`} className={`issue issue-${issue.severity}`}>
+                  <AlertTriangle size={16} />
+                  <strong>{issue.recordId}</strong>
+                  <span>{issue.field}</span>
+                  <p>{issue.message}</p>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
       </section>
+
       <div className="mobile-input-actions">
         <button onClick={addRecord}>Add record</button>
         <button onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}>Import</button>

@@ -19,13 +19,13 @@ export function PileTable({ piles, selectedPileId, onSelect, onUpdate, onDelete 
       <table className="engineering-table compact">
         <thead>
           <tr>
-            <th>Selected</th>
+            <th>Current</th>
             <th>Pile ID</th>
-            <th>X</th>
-            <th>Y</th>
+            <th>X / Local X</th>
+            <th>Y / Local Y</th>
             <th>Collar RL</th>
-            <th>WP / Est RL</th>
-            <th>Local</th>
+            <th>Fallback RL</th>
+            <th>Use local X/Y</th>
             <th>Notes</th>
             <th>Action</th>
           </tr>

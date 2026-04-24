@@ -9,19 +9,11 @@ const fields: { key: Field; label: string; type?: "select" | "number" | "text" }
   { key: "dataQuality", label: "Quality", type: "select" },
   { key: "x", label: "X", type: "number" },
   { key: "y", label: "Y", type: "number" },
-  { key: "horizontalDistance", label: "Rel Dist", type: "number" },
-  { key: "bearingFromCurrentPileDeg", label: "Rel Bearing", type: "number" },
-  { key: "estimatedDistanceMin", label: "Est Min", type: "number" },
-  { key: "estimatedDistanceMax", label: "Est Max", type: "number" },
-  { key: "estimatedBearingDeg", label: "Est Bearing", type: "number" },
   { key: "collarRL", label: "Collar RL", type: "number" },
   { key: "azimuthDeg", label: "Azimuth", type: "number" },
   { key: "inclinationDeg", label: "Inclination", type: "number" },
   { key: "totalLength", label: "Length", type: "number" },
   { key: "rockEntryDepthFromCollar", label: "Rock Entry", type: "number" },
-  { key: "domain", label: "Domain" },
-  { key: "consistency", label: "Consistency", type: "select" },
-  { key: "geologyNote", label: "Geology Note" },
   { key: "remarks", label: "Remarks" }
 ];
 
@@ -29,11 +21,6 @@ const geometryFields: { key: Field; label: string; type?: "select" | "number" | 
   { key: "recordType", label: "Type", type: "select" },
   { key: "x", label: "X", type: "number" },
   { key: "y", label: "Y", type: "number" },
-  { key: "horizontalDistance", label: "Distance", type: "number" },
-  { key: "bearingFromCurrentPileDeg", label: "Bearing", type: "number" },
-  { key: "estimatedDistanceMin", label: "Est Min", type: "number" },
-  { key: "estimatedDistanceMax", label: "Est Max", type: "number" },
-  { key: "estimatedBearingDeg", label: "Est Bearing", type: "number" },
   { key: "collarRL", label: "RL", type: "number" },
   { key: "azimuthDeg", label: "Azimuth", type: "number" },
   { key: "inclinationDeg", label: "Inclination", type: "number" },
@@ -41,14 +28,8 @@ const geometryFields: { key: Field; label: string; type?: "select" | "number" | 
   { key: "rockEntryDepthFromCollar", label: "Rock Entry", type: "number" }
 ];
 
-const weightFields: { key: Field; label: string; type?: "select" | "number" | "text" }[] = [
-  { key: "dataQuality", label: "Quality", type: "select" },
-  { key: "domain", label: "Domain" },
-  { key: "consistency", label: "Consistency", type: "select" }
-];
-
 const noteFields: { key: Field; label: string; type?: "select" | "number" | "text" }[] = [
-  { key: "geologyNote", label: "Geology Note" },
+  { key: "dataQuality", label: "Quality", type: "select" },
   { key: "remarks", label: "Remarks" }
 ];
 
@@ -125,14 +106,6 @@ export function RecordTable({ records, onUpdate, onDelete }: Props) {
             </div>
           </details>
           <details open>
-            <summary>Weight Factors</summary>
-            <div className="mobile-field-grid">
-              {weightFields.map((field) => (
-                <label key={field.key}><span>{field.label}</span>{renderField(record, field)}</label>
-              ))}
-            </div>
-          </details>
-          <details>
             <summary>Notes</summary>
             <div className="mobile-field-grid">
               {noteFields.map((field) => (

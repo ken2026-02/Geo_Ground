@@ -60,12 +60,12 @@ export function App() {
       <main>
         <header className="topbar">
           <div>
-            <span className="eyebrow">Selected pile</span>
+            <span className="eyebrow">Current prediction pile</span>
             <h2>{pile?.id ?? "No pile selected"}</h2>
           </div>
           <div className="topbar-status">
-            <span>{result?.methodUsed.replace("_", " ") ?? "n/a"}</span>
-            <strong>{result?.confidenceScore ?? 0}/100</strong>
+            <span>{result?.methodUsed === "plane_fit" ? "Plane fit" : result?.methodUsed === "idw" ? "IDW" : "Nearest fallback"}</span>
+            <strong>{result?.confidenceClass?.toUpperCase() ?? "N/A"} {result?.confidenceScore ?? 0}/100</strong>
           </div>
         </header>
         <Active />

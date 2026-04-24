@@ -38,15 +38,21 @@ export function validateRecord(record: NearbyRecord): ValidationIssue[] {
   }
   if (
     record.dataQuality === "relative" &&
-    (record.horizontalDistance === undefined || record.bearingFromCurrentPileDeg === undefined)
+    !(
+      (record.x !== undefined && record.y !== undefined) ||
+      (record.horizontalDistance !== undefined && record.bearingFromCurrentPileDeg !== undefined)
+    )
   ) {
-    add("error", "location", "Relative records require distance and bearing from the current pile.");
+    add("error", "location", "Relative records require local x/y offsets or distance and bearing from the current pile.");
   }
   if (
     record.dataQuality === "estimated" &&
-    (record.estimatedDistanceMin === undefined || record.estimatedDistanceMax === undefined)
+    !(
+      (record.x !== undefined && record.y !== undefined) ||
+      (record.estimatedDistanceMin !== undefined && record.estimatedDistanceMax !== undefined)
+    )
   ) {
-    add("error", "location", "Estimated records require minimum and maximum estimated distance.");
+    add("error", "location", "Estimated records require local x/y offsets or an estimated distance range.");
   }
   if (record.dataQuality === "estimated" && record.estimatedBearingDeg === undefined) {
     add("warning", "estimatedBearingDeg", "Estimated record has no bearing; nominal north bearing will be used.");

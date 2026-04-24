@@ -171,6 +171,109 @@ main {
   color: #64748b;
 }
 
+.workflow-panel p,
+.simple-summary ul {
+  margin: 0.35rem 0 0;
+}
+
+.workflow-steps,
+.input-summary-grid,
+.step-layout {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.workflow-steps,
+.input-summary-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0.85rem;
+}
+
+.workflow-step,
+.input-summary-grid > div,
+.step-note {
+  background: #f8fafc;
+  border: 1px solid #d7dee8;
+  border-radius: 8px;
+  color: inherit;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem;
+  text-decoration: none;
+}
+
+.workflow-step strong,
+.input-summary-grid strong,
+.step-note strong {
+  color: #0f172a;
+}
+
+.workflow-step span,
+.input-summary-grid span,
+.input-summary-grid small,
+.step-note span {
+  color: #64748b;
+}
+
+.review-summary-grid {
+  margin-bottom: 1rem;
+}
+
+.nested-panel {
+  margin-top: 1rem;
+  padding: 0;
+}
+
+.nested-panel .section-header,
+.nested-panel .issue-list {
+  padding: 1rem;
+}
+
+.simple-summary ul {
+  padding-left: 1.2rem;
+}
+
+.settings-overview {
+  grid-column: 1 / -1;
+}
+
+.plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.plan-legend span {
+  align-items: center;
+  color: #475569;
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.plan-legend i {
+  border-radius: 999px;
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+}
+
+.legend-pile {
+  background: #111827;
+}
+
+.legend-record {
+  background: #23a55a;
+}
+
+.legend-control {
+  background: #7c3aed;
+}
+
+.legend-excluded {
+  background: #dc2626;
+}
+
 .page-stack,
 .settings-layout {
   display: grid;
@@ -327,6 +430,53 @@ main {
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.result-decision-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1.25fr 1fr 1fr;
+}
+
+.result-primary-card,
+.result-decision-card {
+  border: 1px solid #d7dee8;
+  border-radius: 8px;
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+}
+
+.result-primary-card {
+  background: #0f172a;
+  color: #fff;
+}
+
+.result-primary-card strong,
+.result-decision-card strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.result-primary-card small,
+.result-decision-card small {
+  color: #94a3b8;
+}
+
+.result-decision-card {
+  background: #fff;
+}
+
+.decision-risk-critical {
+  border-color: #dc2626;
+}
+
+.decision-risk-advisory {
+  border-color: #f59e0b;
+}
+
+.result-tier-panel h2 {
+  margin: 0 0 0.85rem;
 }
 
 .metric {
@@ -588,6 +738,82 @@ main {
   width: 100%;
 }
 
+.three-frame {
+  position: relative;
+}
+
+.three-overlay-panel {
+  background: rgba(17, 24, 39, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #fff;
+  display: grid;
+  gap: 0.2rem;
+  left: 1rem;
+  min-width: 180px;
+  padding: 0.75rem 0.85rem;
+  position: absolute;
+  top: 1rem;
+  z-index: 5;
+}
+
+.three-legend-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  border-radius: 8px;
+  bottom: 1rem;
+  color: #0f172a;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem 0.85rem;
+  position: absolute;
+  right: 1rem;
+  z-index: 5;
+}
+
+.three-legend-panel span {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.three-legend-panel i {
+  border-radius: 999px;
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+}
+
+.legend-surface {
+  background: #8b5cf6;
+}
+
+.legend-predicted {
+  background: #dc2626;
+}
+
+.legend-surveyed {
+  background: #2c7be5;
+}
+
+.legend-relative {
+  background: #23a55a;
+}
+
+.legend-estimated {
+  background: #d9822b;
+}
+
+.three-overlay-panel span {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.three-overlay-panel small {
+  color: #cbd5e1;
+}
+
 .plan-svg,
 .section-svg {
   border: 1px solid #d7dee8;
@@ -680,7 +906,10 @@ main {
 
   .settings-layout,
   .metric-grid,
-  .audit-summary-grid {
+  .audit-summary-grid,
+  .workflow-steps,
+  .input-summary-grid,
+  .result-decision-grid {
     grid-template-columns: 1fr;
   }
 
@@ -928,6 +1157,19 @@ main {
   .three-mount {
     height: 64vh;
     min-height: 420px;
+  }
+
+  .three-overlay-panel {
+    left: 0.75rem;
+    min-width: 150px;
+    right: 0.75rem;
+    top: 0.75rem;
+  }
+
+  .three-legend-panel {
+    bottom: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
   }
 
   .visual-toolbar {

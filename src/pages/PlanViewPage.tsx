@@ -9,56 +9,168 @@ export function PlanViewPage() {
   if (!pile) return <section className="panel">No pile selected.</section>;
   const { controlPoints, normalised } = buildSceneData(pile, records, settings);
   const result = runPrediction(pile, records, settings);
-  const [selectedId, setSelectedId] = useState<string | undefined>();
-  const selected = result.auditRows.find((point) => point.controlPointId === selectedId);
-  const originX = pile.x ?? 0;
-  const originY = pile.y ?? 0;
-  const scale = 5;
-  const toSvg = (x: number, y: number) => ({ x: 400 + (x - originX) * scale, y: 260 - (y - originY) * scale });
+  const [selectedId, setSelectedId] = useState<string>("pile");
+  const selectedAudit = result.auditRows.find((point) => point.controlPointId === selectedId);
+  const selectedRecord = normalised.find((record) => record.id === selectedId);
+  const allPoints = [{ x: pile.x ?? 0, y: pile.y ?? 0 }, ...normalised.map((record) => ({ x: record.normalisedX, y: record.normalisedY })), ...controlPoints.map((point) => ({ x: point.x, y: point.y }))];
+  const extents = allPoints.reduce(
+    (accumulator, point) => ({
+      minX: Math.min(accumulator.minX, point.x),
+      maxX: Math.max(accumulator.maxX, point.x),
+      minY: Math.min(accumulator.minY, point.y),
+      maxY: Math.max(accumulator.maxY, point.y)
+    }),
+    { minX: pile.x ?? 0, maxX: pile.x ?? 0, minY: pile.y ?? 0, maxY: pile.y ?? 0 }
+  );
+  const padding = 8;
+  const width = Math.max(20, extents.maxX - extents.minX + padding * 2);
+  const height = Math.max(20, extents.maxY - extents.minY + padding * 2);
+  const scale = Math.min(680 / width, 420 / height);
+  const centerX = (extents.minX + extents.maxX) / 2;
+  const centerY = (extents.minY + extents.maxY) / 2;
+  const toSvg = (x: number, y: number) => ({ x: 400 + (x - centerX) * scale, y: 260 - (y - centerY) * scale });
+  const searchRadiusPx = settings.searchRadius * scale;
+  const pileDisplay = { x: 400, y: 260 };
+  const selectedDisplay =
+    selectedId === "pile"
+      ? pileDisplay
+      : selectedAudit
+        ? toSvg(selectedAudit.x, selectedAudit.y)
+        : selectedRecord
+          ? toSvg(selectedRecord.normalisedX, selectedRecord.normalisedY)
+          : undefined;
+  const selectedStatus = selectedAudit?.status ?? (selectedId === "pile" ? "current pile" : "record only");
+  const selectedDistance = selectedAudit?.distanceFromPile ?? (selectedRecord ? Math.hypot(selectedRecord.normalisedX - (pile.x ?? 0), selectedRecord.normalisedY - (pile.y ?? 0)) : 0);
+  const selectedRockRl = selectedAudit?.z;
 
   return (
     <section className="panel">
       <div className="section-header">
         <div>
           <h2>Plan View</h2>
-          <p>Top view of record locations, bearings, search radius, and derived rock entry control points.</p>
+          <p>Use this page to check spatial relevance: what is near the pile, what became a control point, and what was excluded.</p>
         </div>
       </div>
-      <svg className="plan-svg" viewBox="0 0 800 520" role="img">
-        <rect width="800" height="520" fill="#f7f9fc" />
-        <circle cx="400" cy="260" r={settings.searchRadius * scale} fill="none" stroke="#d946ef" strokeDasharray="8 6" />
-        <line x1="400" y1="0" x2="400" y2="520" stroke="#d4dae3" />
-        <line x1="0" y1="260" x2="800" y2="260" stroke="#d4dae3" />
-        <circle cx="400" cy="260" r="8" fill="#111827" />
-        <text x="412" y="255" className="svg-label">{pile.id}</text>
-        {normalised.map((record) => {
-          const p = toSvg(record.normalisedX, record.normalisedY);
-          const color = qualityColor[record.dataQuality];
-          return (
-            <g key={record.id}>
-              <circle cx={p.x} cy={p.y} r="8" fill={color} onClick={() => setSelectedId(`${record.id}:rock_entry`)} />
-              <line x1="400" y1="260" x2={p.x} y2={p.y} stroke={color} opacity="0.35" />
-              <text x={p.x + 10} y={p.y - 10} className="svg-label plan-label">{record.id}</text>
-            </g>
-          );
-        })}
-        {controlPoints.map((point) => {
-          const p = toSvg(point.x, point.y);
-          const audit = result.auditRows.find((row) => row.controlPointId === point.id);
-          const fill = audit?.status === "excluded" ? "#dc2626" : audit?.status === "downweighted" ? "#f59e0b" : "#7c3aed";
-          return <rect key={point.id} x={p.x - 5} y={p.y - 5} width="10" height="10" fill={fill} onClick={() => setSelectedId(point.id)} />;
-        })}
-      </svg>
-      {selected && (
-        <div className="plan-popup">
-          <strong>{selected.recordId}</strong>
-          <span>Quality: {selected.dataQuality}</span>
-          <span>Distance: {selected.distanceFromPile.toFixed(2)} m</span>
-          <span>Rock RL: {selected.z.toFixed(2)}</span>
-          <span>Weight: {selected.finalWeight.toFixed(4)}</span>
-          <span>Status: {selected.status}</span>
+      <div className="input-summary-grid review-summary-grid">
+        <div>
+          <span>Current pile</span>
+          <strong>{pile.id}</strong>
+          <small>Black circle at the plan origin.</small>
         </div>
-      )}
+        <div>
+          <span>Search radius</span>
+          <strong>{settings.searchRadius} m</strong>
+          <small>Dashed circle shows the active filtering radius.</small>
+        </div>
+        <div>
+          <span>Controls used</span>
+          <strong>{result.usedControlPointIds.length}</strong>
+          <small>{result.excludedControlPointIds.length} excluded after filtering or outlier review.</small>
+        </div>
+      </div>
+      <div className="plan-legend">
+        <span><i className="legend-pile" /> Current pile</span>
+        <span><i className="legend-record" /> Nearby record</span>
+        <span><i className="legend-control" /> Derived control point</span>
+        <span><i className="legend-excluded" /> Excluded point</span>
+      </div>
+      <div className="plan-review-layout">
+        <svg className="plan-svg" viewBox="0 0 800 520" role="img">
+          <rect width="800" height="520" fill="#f7f9fc" />
+          <circle cx="400" cy="260" r={searchRadiusPx} fill="none" stroke="#d946ef" strokeDasharray="8 6" />
+          <line x1="400" y1="0" x2="400" y2="520" stroke="#d4dae3" />
+          <line x1="0" y1="260" x2="800" y2="260" stroke="#d4dae3" />
+          <circle
+            cx={pileDisplay.x}
+            cy={pileDisplay.y}
+            r="8"
+            fill="#111827"
+            onClick={() => setSelectedId("pile")}
+          />
+          {normalised.map((record) => {
+            const p = toSvg(record.normalisedX, record.normalisedY);
+            const color = qualityColor[record.dataQuality];
+            const isSelected = selectedId === record.id || selectedAudit?.recordId === record.id;
+            return (
+              <g key={record.id}>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={isSelected ? "10" : "7"}
+                  fill={color}
+                  opacity="0.75"
+                  onClick={() => setSelectedId(record.id)}
+                />
+                <line x1="400" y1="260" x2={p.x} y2={p.y} stroke={color} opacity={isSelected ? 0.45 : 0.15} />
+              </g>
+            );
+          })}
+          {controlPoints.map((point) => {
+            const p = toSvg(point.x, point.y);
+            const audit = result.auditRows.find((row) => row.controlPointId === point.id);
+            const fill = audit?.status === "excluded" ? "#dc2626" : audit?.status === "downweighted" ? "#f59e0b" : "#7c3aed";
+            const isSelected = selectedId === point.id;
+            return (
+              <g key={point.id}>
+                <rect
+                  x={p.x - (isSelected ? 7 : 5)}
+                  y={p.y - (isSelected ? 7 : 5)}
+                  width={isSelected ? "14" : "10"}
+                  height={isSelected ? "14" : "10"}
+                  fill={fill}
+                  onClick={() => setSelectedId(point.id)}
+                />
+                {isSelected && <text x={p.x + 10} y={p.y - 10} className="svg-label">{audit?.recordId ?? point.sourceRecordId}</text>}
+              </g>
+            );
+          })}
+          {selectedDisplay && (
+            <circle
+              cx={selectedDisplay.x}
+              cy={selectedDisplay.y}
+              r="15"
+              fill="none"
+              stroke="#0f172a"
+              strokeDasharray="6 4"
+            />
+          )}
+        </svg>
+        <aside className="plan-review-card">
+          <h3>Field Check Card</h3>
+          {selectedId === "pile" ? (
+            <div className="plan-popup">
+              <strong>{pile.id}</strong>
+              <span>Role: current pile</span>
+              <span>Coordinate mode: {pile.localMode ? "local X/Y" : "absolute X/Y"}</span>
+              <span>Collar RL: {pile.collarRL?.toFixed(2) ?? "n/a"}</span>
+              <span>Predicted depth: {result.predictedRockEntryDepth?.toFixed(2) ?? "n/a"} m</span>
+              <span>Prediction method: {result.methodUsed}</span>
+            </div>
+          ) : selectedAudit ? (
+            <div className="plan-popup">
+              <strong>{selectedAudit.recordId}</strong>
+              <span>Role: derived control point</span>
+              <span>Status: {selectedStatus}</span>
+              <span>Quality: {selectedAudit.dataQuality}</span>
+              <span>Distance to pile: {selectedDistance.toFixed(2)} m</span>
+              <span>Rock RL: {selectedRockRl?.toFixed(2) ?? "n/a"}</span>
+              <span>Final weight: {selectedAudit.finalWeight.toFixed(4)}</span>
+              <span>Residual: {selectedAudit.residual?.toFixed(3) ?? "n/a"}</span>
+              <span>Reason: {selectedAudit.reason ?? "Used as available control."}</span>
+            </div>
+          ) : selectedRecord ? (
+            <div className="plan-popup">
+              <strong>{selectedRecord.id}</strong>
+              <span>Role: source record only</span>
+              <span>Quality: {selectedRecord.dataQuality}</span>
+              <span>Local X/Y: {selectedRecord.normalisedX.toFixed(2)}, {selectedRecord.normalisedY.toFixed(2)}</span>
+              <span>Distance to pile: {selectedDistance.toFixed(2)} m</span>
+              <span>Rock RL: not yet derived</span>
+              <span>Check: record exists but no control point passed through to prediction.</span>
+            </div>
+          ) : null}
+        </aside>
+      </div>
     </section>
   );
 }

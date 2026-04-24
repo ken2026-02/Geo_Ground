@@ -25,12 +25,34 @@ export function normaliseRecord(record: NearbyRecord, pile: CurrentPile): Normal
     };
   }
 
+  if (record.dataQuality === "relative" && record.x !== undefined && record.y !== undefined) {
+    warnings.push("Relative record uses local x/y offsets from the selected pile.");
+    return {
+      ...record,
+      normalisedX: (pile.x ?? 0) + record.x,
+      normalisedY: (pile.y ?? 0) + record.y,
+      normalisedCollarRL: collarRL,
+      normalisationWarnings: warnings
+    };
+  }
+
   if (record.dataQuality === "relative" && record.horizontalDistance !== undefined && record.bearingFromCurrentPileDeg !== undefined) {
     const local = relativeToXY(record.horizontalDistance, record.bearingFromCurrentPileDeg);
     return {
       ...record,
       normalisedX: (pile.x ?? 0) + local.x,
       normalisedY: (pile.y ?? 0) + local.y,
+      normalisedCollarRL: collarRL,
+      normalisationWarnings: warnings
+    };
+  }
+
+  if (record.dataQuality === "estimated" && record.x !== undefined && record.y !== undefined) {
+    warnings.push("Estimated record uses local x/y offsets from the selected pile.");
+    return {
+      ...record,
+      normalisedX: (pile.x ?? 0) + record.x,
+      normalisedY: (pile.y ?? 0) + record.y,
       normalisedCollarRL: collarRL,
       normalisationWarnings: warnings
     };

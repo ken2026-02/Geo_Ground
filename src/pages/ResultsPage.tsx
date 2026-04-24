@@ -6,12 +6,22 @@ import { runPrediction } from "../features/prediction/prediction";
 import { useAppStore } from "../store/useAppStore";
 
 const format = (value?: number, decimals = 2) => (value === undefined ? "n/a" : value.toFixed(decimals));
+const methodLabel = (method: string) =>
+  method === "plane_fit" ? "Plane fit" : method === "idw" ? "IDW interpolation" : "Nearest fallback";
+const riskLevel = (resultWarnings: string[]) =>
+  resultWarnings.some((warning) => warning.toLowerCase().includes("low confidence") || warning.toLowerCase().includes("extrapolated"))
+    ? "Critical"
+    : resultWarnings.length > 0
+      ? "Advisory"
+      : "Clear";
 
 export function ResultsPage() {
   const [acknowledgedLowConfidence, setAcknowledgedLowConfidence] = useState(false);
   const { piles, records, selectedPileId, settings } = useAppStore();
   const pile = piles.find((item) => item.id === selectedPileId) ?? piles[0];
   const result = pile ? runPrediction(pile, records, settings) : undefined;
+  const primaryWarning = result?.warnings[0];
+  const primaryRisk = result ? riskLevel(result.warnings) : "Critical";
   const decisionStatement =
     result?.predictedRockEntryDepth !== undefined && result.uncertainty.p10 !== undefined && result.uncertainty.p90 !== undefined && pile?.collarRL !== undefined
       ? `Likely rock within ${format(pile.collarRL - result.uncertainty.p90)}-${format(pile.collarRL - result.uncertainty.p10)} m below collar. Confidence ${result.confidenceClass.toUpperCase()}. Verification required.`
@@ -52,6 +62,23 @@ export function ResultsPage() {
 
   return (
     <div className="page-stack results-page">
+      <section className="panel result-decision-grid">
+        <div className={`result-primary-card confidence-${result.confidenceClass}`}>
+          <span>Expected Rock Entry Depth</span>
+          <strong>{format(result.predictedRockEntryDepth)} m</strong>
+          <small>{decisionStatement}</small>
+        </div>
+        <div className="result-decision-card">
+          <span>Confidence</span>
+          <strong>{result.confidenceClass.toUpperCase()} ({result.confidenceScore}/100)</strong>
+          <small>{result.usedControlPointIds.length} controls used, {result.confidenceInputs.extrapolated ? "extrapolated result" : "bounded by nearby control"}</small>
+        </div>
+        <div className={`result-decision-card ${primaryRisk === "Critical" ? "decision-risk-critical" : primaryRisk === "Advisory" ? "decision-risk-advisory" : ""}`}>
+          <span>Risk</span>
+          <strong>{primaryRisk}</strong>
+          <small>{primaryWarning ?? "No forced warning."}</small>
+        </div>
+      </section>
       <section className={`mobile-result-hero confidence-${result.confidenceClass}`}>
         <span>Expected Rock Entry Depth</span>
         <strong>{format(result.predictedRockEntryDepth)} m</strong>
@@ -63,10 +90,11 @@ export function ResultsPage() {
       <section className="decision-statement">
         <strong>Decision Statement</strong>
         <span>{decisionStatement}</span>
+        <small>Interpreted surface, not direct proof. Do not use as sole drilling control.</small>
       </section>
       {result.warnings.length > 0 && (
         <section className="mobile-warning-banner">
-          <strong>{result.warnings[0]}</strong>
+          <strong>{primaryWarning}</strong>
           <span>Interpreted surface, not direct proof. Do not use as sole drilling control.</span>
         </section>
       )}
@@ -82,28 +110,40 @@ export function ResultsPage() {
           <button disabled={result.confidenceClass === "low" && !acknowledgedLowConfidence} onClick={exportCsv}><Download size={16} /> Export result CSV</button>
         </div>
       </section>
-      <div className="metric-grid">
-        <Metric label="Expected Rock Entry Depth" value={`${format(result.predictedRockEntryDepth)} m`} basis="Collar RL minus predicted rock head RL" />
-        <Metric label="Predicted Rock Head RL" value={format(result.predictedRockHeadRL)} basis="Interpreted surface, not direct proof" />
-        <Metric label="Uncertainty Band" value={`+/- ${format(result.uncertaintyPlusMinus)} m`} basis="Half P10-P90 Monte Carlo interval" />
-        <Metric label="Confidence" value={`${result.confidenceClass.toUpperCase()} (${result.confidenceScore}/100)`} tone={result.confidenceClass === "low" ? "danger" : result.confidenceClass === "medium" ? "warning" : "normal"} />
-        <Metric label="Method Used" value={result.methodUsed.replace("_", " ")} />
-        <Metric label="Model Spread" value={`${format(result.modelSpread)} m`} basis="max(model) - min(model)" tone={(result.modelSpread ?? 0) > settings.modelSpreadWarningThreshold ? "warning" : "normal"} />
-        <Metric label="Used Controls" value={`${result.usedControlPointIds.length}`} basis={`${result.excludedControlPointIds.length} excluded`} />
-      </div>
+      <section className="panel result-tier-panel">
+        <h2>Basis</h2>
+        <div className="metric-grid">
+          <Metric label="Predicted Rock Head RL" value={format(result.predictedRockHeadRL)} basis="Interpreted surface, not direct proof" />
+          <Metric label="Uncertainty Band" value={`+/- ${format(result.uncertaintyPlusMinus)} m`} basis="Half P10-P90 Monte Carlo interval" />
+          <Metric label="Prediction Method" value={methodLabel(result.methodUsed)} basis={result.methodUsed === "nearest" ? "Fallback because stronger interpolation requirements were not met" : "Current method used for the reported result"} />
+        </div>
+      </section>
+      <section className="panel result-tier-panel">
+        <h2>Risk and Use Limits</h2>
+        <div className="definition-list">
+          <dt>Controls used</dt>
+          <dd>{result.usedControlPointIds.length} used, {result.excludedControlPointIds.length} excluded</dd>
+          <dt>Extrapolation</dt>
+          <dd>{result.confidenceInputs.extrapolated ? "Yes — result sits outside the local control envelope." : "No — result is bounded by nearby control."}</dd>
+          <dt>Model spread</dt>
+          <dd>{result.modelSpread === undefined ? "Single fallback result only." : `${format(result.modelSpread)} m between available models.`}</dd>
+          <dt>Main warning</dt>
+          <dd>{primaryWarning ?? "No forced warning."}</dd>
+        </div>
+      </section>
       <details className="panel collapsible-panel">
-        <summary>Model Comparison</summary>
+        <summary>Evidence — Model Comparison</summary>
           <div className="metric-grid">
             <Metric label="Plane Fit RL" value={format(result.modelOutputs.planeFit)} basis="z = ax + by + c" />
             <Metric label="IDW RL" value={format(result.modelOutputs.idw)} basis={`p = ${settings.distanceExponent}`} />
             <Metric label="Nearest RL" value={format(result.modelOutputs.nearest)} basis="Sparse-data fallback" />
-            <Metric label="Model Spread" value={`${format(result.modelSpread)} m`} basis="max(model) - min(model)" tone={(result.modelSpread ?? 0) > settings.modelSpreadWarningThreshold ? "warning" : "normal"} />
+            <Metric label="Model Spread" value={result.modelSpread === undefined ? "Single fallback" : `${format(result.modelSpread)} m`} basis={result.modelSpread === undefined ? "Only one model result available" : "max(model) - min(model)"} tone={(result.modelSpread ?? 0) > settings.modelSpreadWarningThreshold ? "warning" : "normal"} />
             <Metric label="Monte Carlo P10 / P50 / P90" value={`${format(result.uncertainty.p10)} / ${format(result.uncertainty.p50)} / ${format(result.uncertainty.p90)}`} basis={`${result.uncertainty.validRuns}/${result.uncertainty.runs} valid runs`} />
             <Metric label="Monte Carlo Std Dev" value={`${format(result.uncertainty.standardDeviation)} m`} basis="Input perturbation uncertainty" />
           </div>
       </details>
       <details className="panel collapsible-panel">
-        <summary>Confidence Inputs</summary>
+        <summary>Evidence — Confidence Inputs</summary>
           <dl className="definition-list">
             <dt>Valid point count</dt>
             <dd>{result.confidenceInputs.validPointCount}</dd>
@@ -120,14 +160,14 @@ export function ResultsPage() {
           </dl>
       </details>
       <details className="collapsible-panel">
-        <summary>Used Controls</summary>
+        <summary>Evidence — Used Controls</summary>
         <DerivedControlPointsTable rows={result.auditRows} />
       </details>
       <section className="panel warning-panel">
         <div className="section-header">
           <div>
             <h2>Forced Warnings</h2>
-            <p>Warnings remain visible in exported and audited results.</p>
+            <p>These warnings define whether the result can be treated as a strong control or only a rough guide.</p>
           </div>
           <TriangleAlert size={22} />
         </div>
@@ -138,7 +178,7 @@ export function ResultsPage() {
         </div>
       </section>
       <section className="panel">
-        <h2>Assumption Basis</h2>
+        <h2>Assumptions</h2>
         <dl className="definition-list">
           <dt>Rock entry definition</dt>
           <dd>{settings.rockEntryDefinition}</dd>

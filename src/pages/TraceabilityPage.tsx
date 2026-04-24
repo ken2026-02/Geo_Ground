@@ -2,6 +2,7 @@ import { runPrediction } from "../features/prediction/prediction";
 import { useAppStore } from "../store/useAppStore";
 
 const format = (value?: number) => (value === undefined ? "" : value.toFixed(3));
+const display = (value?: number) => (value === undefined ? "Not available" : value.toFixed(3));
 
 export function TraceabilityPage() {
   const { piles, records, selectedPileId, settings } = useAppStore();
@@ -14,14 +15,14 @@ export function TraceabilityPage() {
       <div className="section-header">
         <div>
           <h2>Audit / Traceability</h2>
-          <p>Prediction timestamp {result.timestamp}. Every row shows status, weight, residual, and exclusion reason.</p>
+          <p>Prediction timestamp {result.timestamp}. Use this page to review exactly what was used, excluded, and why.</p>
         </div>
       </div>
       <div className="audit-summary-grid">
-        <div><span>Plane fit</span><strong>{format(result.modelOutputs.planeFit)}</strong></div>
-        <div><span>IDW</span><strong>{format(result.modelOutputs.idw)}</strong></div>
-        <div><span>Nearest</span><strong>{format(result.modelOutputs.nearest)}</strong></div>
-        <div><span>Model spread</span><strong>{format(result.modelSpread)}</strong></div>
+        <div><span>Plane fit</span><strong>{display(result.modelOutputs.planeFit)}</strong></div>
+        <div><span>IDW</span><strong>{display(result.modelOutputs.idw)}</strong></div>
+        <div><span>Nearest</span><strong>{display(result.modelOutputs.nearest)}</strong></div>
+        <div><span>Model spread</span><strong>{display(result.modelSpread)}</strong></div>
         <div><span>MC valid runs</span><strong>{result.uncertainty.validRuns}/{result.uncertainty.runs}</strong></div>
         <div><span>Outliers</span><strong>{result.confidenceInputs.outlierCount}</strong></div>
         <div><span>Used / excluded</span><strong>{result.usedControlPointIds.length}/{result.excludedControlPointIds.length}</strong></div>
@@ -100,13 +101,13 @@ export function TraceabilityPage() {
       <h2>Monte Carlo Summary</h2>
       <dl className="definition-list">
         <dt>P10 rock head RL</dt>
-        <dd>{format(result.uncertainty.p10)}</dd>
+        <dd>{display(result.uncertainty.p10)}</dd>
         <dt>P50 rock head RL</dt>
-        <dd>{format(result.uncertainty.p50)}</dd>
+        <dd>{display(result.uncertainty.p50)}</dd>
         <dt>P90 rock head RL</dt>
-        <dd>{format(result.uncertainty.p90)}</dd>
+        <dd>{display(result.uncertainty.p90)}</dd>
         <dt>Standard deviation</dt>
-        <dd>{format(result.uncertainty.standardDeviation)}</dd>
+        <dd>{display(result.uncertainty.standardDeviation)}</dd>
         <dt>Confidence inputs</dt>
         <dd>
           points {result.confidenceInputs.validPointCount}, average distance {format(result.confidenceInputs.averageDistance)} m,
